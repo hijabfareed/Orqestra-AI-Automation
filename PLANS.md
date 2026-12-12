@@ -148,10 +148,8 @@ Read-only operations and internal drafts can precede the complete approvals UI. 
 
 ## Phase 1 closeout gate
 
-The owner approved the PostgreSQL-first work. Review the [incident and current evidence](PROGRESS.md) before deciding whether to close Phase 1. The review supports conditionally retaining the applied baseline. A fresh-database replay and hosted CI evidence remain pending. The [migration runbook](DATABASE.md#migration-runbook) requires explicit approval before database schema writes.
+The owner approved closing Phase 1 on 2026-12-12 after verified local checks, migration integrity and fresh-database replay, the publication audit, and successful hosted CI. See [Phase 1 acceptance evidence](PROGRESS.md#official-phase-1-closure--2026-12-12). The [migration runbook](DATABASE.md#migration-runbook) requires explicit approval before database schema writes.
 
 ## Next proposed milestone
 
-Review the verified Phase 1 evidence and confirm retention of the migration as applied. Record separate approval before replaying the baseline on a fresh disposable database. Use the [PowerShell migration runbook](DATABASE.md#migration-runbook) for preflight and replay. Phase 1 closure requires explicit owner approval.
-
-Proposed milestone commit message after verification and owner approval: `chore(foundation): verify PostgreSQL baseline and readiness`.
+Review the Phase 2 implementation proposal for Authentication, organizations and roles. Agree on identity bootstrap, session and tenant selection policy, role grants, and the separate database migration authorization before implementation starts.

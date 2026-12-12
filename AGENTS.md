@@ -3,7 +3,7 @@
 Orchestrating Intelligence. Automating Business. AI business-operations platform and portfolio project. The owner is learning the technologies: explain important decisions.
 
 ## Current state
-The Phase 1 foundation scaffold is implemented. See `PROGRESS.md` for verified results and pending checks. Read `SPEC.md` and `PLANS.md` before implementation. The specification and each phase require owner approval.
+Phase 1 is complete and owner-approved as of 2026-12-12. Phase 2 implementation is pending owner approval. See `PROGRESS.md` for verified evidence. Read `SPEC.md` and `PLANS.md` before implementation. The specification and each phase require owner approval.
 Pinned choices: TypeScript ~6.0 (typescript-eslint supports <6.1), Prisma 7.10.1 (ask before upgrading), Prisma 7 needs the pg driver adapter and `prisma.config.ts`. Shared schemas are created before `extendZodWithOpenApi` runs, so do not call `.openapi()` on them.
 
 ## Layout (planned npm-workspaces monorepo)

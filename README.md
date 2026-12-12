@@ -12,7 +12,7 @@ Orqestra AI is an enterprise-oriented portfolio project with a configurable indu
 
 Initial demonstration domain: **Logistics, Warehousing and Facility Management**.
 
-**Status:** Phase 1 - foundation scaffold (see Getting started for what is verified).
+**Status:** Phase 1 foundation and database verification completed with owner approval on 2026-12-12. Phase 2 implementation awaits separate approval. See [Phase 1 acceptance evidence](PROGRESS.md#official-phase-1-closure--2026-12-12).
 
 ## Documentation
 
