@@ -1,0 +1,35 @@
+# Optional local containers. Native PostgreSQL remains the default Phase 1 setup.
+services:
+  postgres:
+    image: postgres:17
+    container_name: orqestra-postgres-17
+    # Create the container's initial local login and database on an empty volume.
+    environment:
+      POSTGRES_USER: orqestra
+      POSTGRES_PASSWORD: ${COMPOSE_POSTGRES_PASSWORD:?Set COMPOSE_POSTGRES_PASSWORD for optional Docker}
+      POSTGRES_DB: orqestra
+    # Publish only to this computer on a port that avoids native PostgreSQL.
+    ports: ["127.0.0.1:5433:5432"]
+    # Give PostgreSQL 17 its own storage, separate from older major versions.
+    volumes:
+      - pgdata17:/var/lib/postgresql/data
+    # Probe the container's own PostgreSQL endpoint before treating it as ready.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orqestra -d orqestra"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  # Start Redis only when deliberately selecting its optional Compose profile.
+  redis:
+    profiles: ["redis"]
+    image: redis:7-alpine
+    container_name: orqestra-redis
+    ports: ["127.0.0.1:6379:6379"]
+    # PING verifies that Redis responds inside the container.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata17:

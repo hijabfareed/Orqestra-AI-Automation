@@ -1,0 +1,80 @@
+# Verify the API and frontend with an isolated PostgreSQL service for each CI job.
+name: CI
+
+# Check main after changes land and verify proposed changes on pull requests.
+on:
+  push: { branches: [main] }
+  pull_request:
+
+# Checkout needs only repository read access. This workflow publishes no changes.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Use the standard GitHub-hosted Linux runner for this public repository.
+    runs-on: ubuntu-latest
+    # The connection uses synthetic credentials for the job-local PostgreSQL service.
+    # Disable Redis so verification covers the Phase 1 PostgreSQL-only profile.
+    env:
+      DATABASE_URL: postgresql://orqestra:orqestra@localhost:5432/orqestra
+      REDIS_ENABLED: "false"
+    # Run the same PostgreSQL major version as the Windows development baseline.
+    services:
+      postgres:
+        image: postgres:17
+        # Initialize a fresh database and a synthetic login for this job only.
+        env: { POSTGRES_USER: orqestra, POSTGRES_PASSWORD: orqestra, POSTGRES_DB: orqestra }
+        # Let the runner reach the service using the loopback URL above.
+        ports: ["5432:5432"]
+        # Wait for PostgreSQL to accept connections before Prisma runs.
+        options: >-
+          --health-cmd "pg_isready -U orqestra" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      # Make this workflow's source revision available on the runner.
+      - uses: actions/checkout@v4
+      # Use the Node version validated locally and cache npm downloads.
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      # Install the exact dependency versions recorded in package-lock.json.
+      - run: npm ci
+      # Validate the model and its relations with the database workspace's installed Prisma CLI.
+      - name: Validate Prisma schema
+        run: npm exec --offline --workspace @orqestra/db -- prisma validate
+      # Generate the typed client before imports are compiled or the API starts.
+      - run: npm run db:generate
+      # Replay reviewed SQL on the disposable CI target without using a shadow database.
+      - run: npm run migrate:deploy --workspace @orqestra/db
+      - name: Verify live PostgreSQL readiness
+        shell: pwsh
+        run: |
+          # Start the real API and keep its process handle for cleanup.
+          $api = Start-Process -FilePath node -ArgumentList '--import','tsx','apps/api/src/server.ts' -PassThru
+          try {
+            # Poll briefly because Express and PostgreSQL may still be starting.
+            $ready = $null
+            for ($attempt = 0; $attempt -lt 20; $attempt++) {
+              try {
+                $ready = Invoke-RestMethod http://localhost:4000/api/v1/health/ready -TimeoutSec 3
+                break
+              } catch {
+                Start-Sleep -Seconds 1
+              }
+            }
+            # Require PostgreSQL to respond and Redis to be explicitly disabled.
+            if ($ready.status -ne 'ready' -or $ready.checks.database.status -ne 'up' -or
+                $ready.checks.redis.status -ne 'disabled') {
+              throw 'Expected PostgreSQL up and Redis disabled'
+            }
+          } finally {
+            # Clean up the API process even when the readiness assertion fails.
+            if (!$api.HasExited) { Stop-Process -Id $api.Id }
+          }
+      # Check repository lint rules before compiling and testing the workspaces.
+      - run: npm run lint
+      # Check each workspace's TypeScript types without producing runtime files.
+      - run: npm run typecheck
+      # Run the existing workspace test suites.
+      - run: npm test
+      # Confirm Vite can build the production frontend bundle.
+      - run: npm run build

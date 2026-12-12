@@ -1,0 +1,65 @@
+# Dependencies, compiled output, generated Prisma Client, and test artifacts.
+node_modules
+dist
+coverage
+packages/db/src/generated
+.vite
+playwright-report
+test-results
+*.tsbuildinfo
+
+# Keep local environment files and credential material private.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.pgpass
+.secrets/
+secrets/
+credentials/
+credentials.json
+*service-account*.json
+id_rsa*
+id_ed25519*
+
+# Keep raw n8n exports and local instance state out of the public repository.
+.n8n/
+n8n/
+n8n-exports/
+workflow-exports/
+*.workflow.json
+*n8n*.json
+
+# Exclude database snapshots without excluding reviewed Prisma migration SQL.
+backups/
+dumps/
+*.dump
+*.backup
+*.sql.gz
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+!/packages/db/prisma/migrations/*/migration.sql
+!/infra/postgres/init.sql
+
+# Local editors and disposable logs, caches, and temporary files.
+.vscode/
+.idea/
+.vs/
+.agents/
+.codex/
+.cache/
+.npm/
+tmp/
+temp/
+*.log
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+.DS_Store
